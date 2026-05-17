@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>تقرير اختبارات قائمة المنتجات - Chromium</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: "Segoe UI", Tahoma, "Arial", sans-serif; color: #1f2937; line-height: 1.55; }
+  h1 { color: #1e3a8a; border-bottom: 3px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 4px; }
+  h2 { color: #1e3a8a; margin-top: 22px; border-right: 5px solid #1e3a8a; padding-right: 10px; }
+  .meta { color: #475569; font-size: 13px; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0 8px; }
+  .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center; background: #f8fafc; }
+  .card .n { font-size: 26px; font-weight: bold; color: #1e3a8a; }
+  .card .l { font-size: 12px; color: #475569; margin-top: 4px; }
+  .card.pass .n { color: #15803d; }
+  .card.fail .n { color: #b91c1c; }
+  .card.skip .n { color: #6b7280; }
+  .card.flaky .n { color: #b45309; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; vertical-align: top; }
+  th { background: #1e3a8a; color: white; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.num { text-align: center; white-space: nowrap; width: 70px; }
+  td.err { color: #b91c1c; font-family: Consolas, monospace; font-size: 11px; max-width: 350px; word-break: break-word; }
+  .section-pass th { background: #15803d; }
+  .section-fail th { background: #b91c1c; }
+  .footer { margin-top: 22px; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+  .root-cause { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .root-cause h3 { margin: 0 0 6px; color: #92400e; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>تقرير اختبارات قائمة المنتجات</h1>
+<div class="meta">
+  المتصفح: <b>Chromium</b> · المشروع: <code>Inventory_Auto_testing</code> · تاريخ التشغيل: ١٧‏/٥‏/٢٠٢٦، ٧:٥٤:٥١ م · المدة الكلية: 825.6 ث
+</div>
+
+<div class="grid">
+  <div class="card"><div class="n">27</div><div class="l">إجمالي الاختبارات</div></div>
+  <div class="card pass"><div class="n">27</div><div class="l">نجح</div></div>
+  <div class="card fail"><div class="n">0</div><div class="l">فشل</div></div>
+  <div class="card flaky"><div class="n">0</div><div class="l">متذبذب</div></div>
+  <div class="card skip"><div class="n">0</div><div class="l">متخطّى</div></div>
+</div>
+<div class="meta">نسبة النجاح: <b>100.0%</b></div>
+
+<h2>✅ الاختبارات الناجحة (27)</h2>
+<table class="section-pass">
+  <thead><tr><th>#</th><th>المجموعة</th><th>الاختبار</th><th>المدة</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="num">1</td>
+      <td>Authentication and Navigation</td>
+      <td>Successful Login with Valid Credentials</td>
+      <td class="num">14.4 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">2</td>
+      <td>Authentication and Navigation</td>
+      <td>Navigate to Products List from Menu</td>
+      <td class="num">13.3 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">3</td>
+      <td>Authentication and Navigation</td>
+      <td>Login with Invalid Credentials</td>
+      <td class="num">5.8 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">4</td>
+      <td>Products List Display and Layout</td>
+      <td>Verify Products Grid Structure and Columns</td>
+      <td class="num">21.0 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">5</td>
+      <td>Products List Display and Layout</td>
+      <td>Verify Toolbar and Action Buttons</td>
+      <td class="num">18.0 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">6</td>
+      <td>Products List Display and Layout</td>
+      <td>Verify Header Filters and Search</td>
+      <td class="num">29.8 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">7</td>
+      <td>Products List Filtering</td>
+      <td>Filter Products by Warehouse</td>
+      <td class="num">36.8 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">8</td>
+      <td>Products List Filtering</td>
+      <td>Search Products by Name</td>
+      <td class="num">30.4 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">9</td>
+      <td>Products List Filtering</td>
+      <td>Filter by Supplier</td>
+      <td class="num">21.8 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">10</td>
+      <td>Products List Filtering</td>
+      <td>Filter Products Using Column Filters</td>
+      <td class="num">13.5 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">11</td>
+      <td>Products List Sorting</td>
+      <td>Sort Products by ID</td>
+      <td class="num">14.4 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">12</td>
+      <td>Products List Sorting</td>
+      <td>Sort Products by Price</td>
+      <td class="num">15.7 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">13</td>
+      <td>Products List Sorting</td>
+      <td>Sort Products by Category</td>
+      <td class="num">42.6 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">14</td>
+      <td>Products List Row Selection</td>
+      <td>Select Single Product Checkbox</td>
+      <td class="num">53.4 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">15</td>
+      <td>Products List Row Selection</td>
+      <td>Select Multiple Products</td>
+      <td class="num">42.3 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">16</td>
+      <td>Products List Row Selection</td>
+      <td>Select All Products Using Header Checkbox</td>
+      <td class="num">42.0 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">17</td>
+      <td>Product Row Actions</td>
+      <td>Open Product Action Menu</td>
+      <td class="num">37.0 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">18</td>
+      <td>Product Row Actions</td>
+      <td>Click on Product Row to View Details</td>
+      <td class="num">56.7 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">19</td>
+      <td>Product Row Actions</td>
+      <td>Navigate to Add New Product</td>
+      <td class="num">54.6 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">20</td>
+      <td>Edge Cases and Negative Scenarios</td>
+      <td>Search for Non-existent Product</td>
+      <td class="num">26.6 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">21</td>
+      <td>Edge Cases and Negative Scenarios</td>
+      <td>Filter by Warehouse with No Products</td>
+      <td class="num">28.1 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">22</td>
+      <td>Edge Cases and Negative Scenarios</td>
+      <td>Verify Column Headers Are Sortable</td>
+      <td class="num">24.0 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">23</td>
+      <td>Edge Cases and Negative Scenarios</td>
+      <td>Page Responsiveness with Large Product List</td>
+      <td class="num">14.8 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">24</td>
+      <td>Edge Cases and Negative Scenarios</td>
+      <td>Session Timeout Handling</td>
+      <td class="num">53.5 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">25</td>
+      <td>Performance and Data Integrity</td>
+      <td>Verify Product Data Accuracy</td>
+      <td class="num">41.1 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">26</td>
+      <td>Performance and Data Integrity</td>
+      <td>Verify Currency Display</td>
+      <td class="num">46.3 ث</td>
+      
+    </tr>
+    <tr>
+      <td class="num">27</td>
+      <td>Performance and Data Integrity</td>
+      <td>Verify Image Loading</td>
+      <td class="num">24.7 ث</td>
+      
+    </tr></tbody>
+</table>
+
+<h2>❌ الاختبارات الفاشلة (0)</h2>
+<table class="section-fail">
+  <thead><tr><th>#</th><th>المجموعة</th><th>الاختبار</th><th>المدة</th><th>سبب الفشل</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+
+
+<div class="root-cause">
+  <h3>ملاحظات على الفشل</h3>
+  <ul style="margin: 4px 18px;">
+    <li>الاختبارات التي رسالة فشلها <code>net::ERR_NAME_NOT_RESOLVED</code> أو <code>page.goto: Timeout</code> فشلها بيئي (انقطاع DNS عابر للمضيف <code>demo.smarterp.top</code>)، لا بسبب الكود — يُفضّل إعادة تشغيلها لاحقاً.</li>
+    <li>الاختبارات التي فيها <code>Test timeout of 120000ms exceeded</code> غالباً بسبب بطء الخادم أو ظهور توقيت إضافي للقوائم المنسدلة.</li>
+    <li>تم بالفعل إصلاح المشاكل المعمارية في الجلسة (إزالة <code>auth.setup</code> و <code>storageState</code>) وإعادة الكود لحالة 14 مايو ثم تطبيق healer لمواكبة تغيّرات DOM في الموقع.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  تم توليد التقرير تلقائياً من نتائج Playwright JSON · الملف المصدر: <code>results-chromium.json</code>
+</div>
+</body>
+</html>

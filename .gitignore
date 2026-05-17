@@ -6,3 +6,22 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/tests/.auth/
+
+# Healer debug files (not real tests)
+/tests/debug-dom.spec.ts
+/tests/verify-dom.spec.js
+
+# Test run artifacts (regenerated on every run)
+results*.json
+*.log
+
+# Media artifacts (large binary files, regenerated on demand)
+*.mp4
+*.webm
+
+# Reports older than the current TEST_REPORT_CHROMIUM_AR.* (kept intentionally)
+TEST_RESULTS.pdf
+TEST_RESULTS.md
+report-ar.html
+report.html
