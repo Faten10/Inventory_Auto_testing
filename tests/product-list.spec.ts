@@ -2,13 +2,13 @@
 import { test, expect, Page } from '@playwright/test';
 
 const LOGIN_URL = 'https://demo.smarterp.top/login';
-const PRODUCTS_URL = 'https://demo.smarterp.top/products/index';
+const PRODUCTS_URL = 'https://dem.smarterp.to/products/index';
 
 async function login(page: Page) {
   await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
-  await page.locator('#this_company').fill('demo_maramc2');
-  await page.getByPlaceholder('Username').fill('Ahmed');
-  await page.getByPlaceholder('Password').fill('12345678');
+  await page.locator('#this_company').fill('dem_nm');
+  await page.getByPlaceholder('Username').fill('nnn');
+  await page.getByPlaceholder('Password').fill('1234');
   await page.getByRole('button', { name: 'Login' }).click();
   await expect(page).toHaveURL(/(welcome|products\/index|dashboard)/, { timeout: 30000 });
 }
