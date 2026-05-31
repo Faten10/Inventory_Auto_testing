@@ -101,6 +101,24 @@
   .bar{height:14px; background:var(--card2); border-radius:999px; overflow:hidden; margin:16px 0}
   .bar > div{height:100%; background:linear-gradient(90deg,#22c55e,#4ade80); width:0; transition:width .8s ease}
   .note{font-size:13px; color:var(--muted); margin-top:8px}
+  .idcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; margin-bottom:16px;
+  }
+  .idcard h2{margin:0 0 4px; font-size:18px; color:var(--accent2)}
+  .idnote{margin:0 0 14px; color:var(--muted); font-size:13.5px}
+  .idfields{display:flex; gap:14px; flex-wrap:wrap}
+  .idfields label{flex:1; min-width:220px; display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600}
+  .idfields input{
+    background:var(--card2); color:var(--txt); border:1.5px solid var(--line);
+    border-radius:10px; padding:11px 14px; font-size:15px; font-family:inherit;
+  }
+  .idfields input:focus{outline:none; border-color:var(--accent)}
+  .idfields input.err{border-color:var(--bad); background:var(--badbg)}
+  .req{color:var(--bad)}
+  .submit-status{margin-top:12px; font-size:14.5px; font-weight:600}
+  .submit-status.sent{color:var(--ok)}
+  .submit-status.failed{color:var(--warn)}
   footer{text-align:center; color:var(--muted); font-size:13px; padding:20px 0}
 </style>
 </head>
@@ -117,12 +135,26 @@
     </div>
   </header>
 
+  <div class="idcard">
+    <h2>👤 بيانات المتدرّب</h2>
+    <p class="idnote">أدخل بياناتك قبل البدء — تُرسَل مع نتيجتك تلقائياً عند التصحيح.</p>
+    <div class="idfields">
+      <label>الاسم الكامل <span class="req">*</span>
+        <input type="text" id="stuName" placeholder="مثال: فاطن أحمد" autocomplete="name">
+      </label>
+      <label>البريد / المعرّف الوظيفي <span class="req">*</span>
+        <input type="text" id="stuEmail" placeholder="example@mail.com أو ID" autocomplete="email">
+      </label>
+    </div>
+  </div>
+
   <div id="result">
     <div>نتيجتك</div>
     <div id="scoreBig">0/15</div>
     <div class="bar"><div id="barFill"></div></div>
     <div id="grade"></div>
     <div id="verdict"></div>
+    <div id="submitStatus" class="submit-status"></div>
     <div class="note">📌 الأسئلة المقالية (14 و15) تُحتسب حسب تقييمك الذاتي بعد قراءة نموذج الإجابة.</div>
   </div>
 
@@ -248,16 +280,35 @@ function startTimer(){
 }
 startTimer();
 
+// ===== إرسال النتائج إلى Google Sheets =====
+// ⬇️ ضع هنا رابط Google Apps Script Web App بعد نشره (يبدأ بـ https://script.google.com/macros/s/.../exec)
+const RESULTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxJDQHzELuNmLY7N54FaWwHtLBvx3ORSg_cnLolBeEhCxrFL0g0O_xev5qCbm3uzlnO/exec';
+const MODULE_ID = 'الوحدة 1';
+
 // ===== التصحيح =====
 function grade(){
+  // التحقق من بيانات المتدرّب أولاً
+  const nameEl = document.getElementById('stuName');
+  const emailEl = document.getElementById('stuEmail');
+  const name = nameEl.value.trim();
+  const email = emailEl.value.trim();
+  nameEl.classList.toggle('err', !name);
+  emailEl.classList.toggle('err', !email);
+  if(!name || !email){
+    document.querySelector('.idcard').scrollIntoView({behavior:'smooth', block:'center'});
+    alert('فضلاً أدخل الاسم والبريد/المعرّف قبل التصحيح.');
+    return;
+  }
+
   clearInterval(timerId);
   let score = 0;
-  const objective = [...MC, ...CODE]; // 8 mc + code
+  const answers = {};
 
   // MC + Code
   document.querySelectorAll('.q[data-type="mc"]').forEach(qEl=>{
     const ans = +qEl.dataset.answer;
     const picked = qEl.querySelector('input:checked');
+    answers['q'+qEl.dataset.q] = picked ? String.fromCharCode(65 + (+picked.value)) : '—';
     qEl.querySelectorAll('label.opt').forEach(l=>{
       const i = +l.dataset.i;
       l.classList.remove('correct','wrong');
@@ -272,6 +323,7 @@ function grade(){
   document.querySelectorAll('.q[data-type="tf"]').forEach(qEl=>{
     const ans = qEl.dataset.answer; // "true"/"false"
     const picked = qEl.querySelector('input:checked');
+    answers['q'+qEl.dataset.q] = picked ? (picked.value==='true'?'صح':'خطأ') : '—';
     qEl.querySelectorAll('label.opt').forEach(l=>{
       const v = l.dataset.i;
       l.classList.remove('correct','wrong');
@@ -286,10 +338,41 @@ function grade(){
   document.querySelectorAll('.q[data-type="short"]').forEach(qEl=>{
     qEl.querySelector('.model').classList.add('show');
     const self = qEl.querySelector('input[type="radio"]:checked');
+    const txt = qEl.querySelector('textarea').value.trim();
+    answers['q'+qEl.dataset.q] = (self && self.value==='1' ? '✔ ' : '') + (txt || '—');
     if(self && self.value==='1') score++;
   });
 
   showResult(score);
+  submitResult({ name, email, module: MODULE_ID, score, total: 15, grade: gradeLabel(score), answers });
+}
+
+function gradeLabel(score){
+  if(score>=14) return 'ممتاز';
+  if(score>=12) return 'جيد جداً';
+  if(score>=10) return 'جيد';
+  if(score>=7)  return 'دون النجاح';
+  return 'إعادة';
+}
+
+function submitResult(data){
+  const st = document.getElementById('submitStatus');
+  if(!RESULTS_ENDPOINT){
+    st.className = 'submit-status'; st.textContent = '';
+    return; // لم يُضبط الرابط بعد — تصحيح محلي فقط
+  }
+  st.className = 'submit-status'; st.textContent = '⏳ يتم إرسال نتيجتك...';
+  fetch(RESULTS_ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(data)
+  }).then(()=>{
+    st.className = 'submit-status sent'; st.textContent = '✅ تم إرسال نتيجتك إلى المدرّب.';
+  }).catch(()=>{
+    st.className = 'submit-status failed';
+    st.textContent = '⚠️ تعذّر إرسال النتيجة تلقائياً — رجاءً أرسل لقطة شاشة للمدرّب.';
+  });
 }
 
 function showResult(score){
