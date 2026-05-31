@@ -1,8 +1,8 @@
 // spec: specs/product-list-testing.plan.md
 import { test, expect, Page } from '@playwright/test';
 
-const LOGIN_URL = 'https://demo.smarterp.top/login';
-const PRODUCTS_URL = 'https://dem.smarterp.to/products/index';
+const LOGIN_URL = 'https://dem.smartterp.to/login';
+const PRODUCTS_URL = 'https://dem.smartterp.to/products/index';
 
 async function login(page: Page) {
   await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
