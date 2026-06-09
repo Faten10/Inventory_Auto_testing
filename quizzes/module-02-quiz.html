@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz نهاية الوحدة 2 — الأتمتة الذكية</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155;
+    --txt:#e2e8f0; --muted:#94a3b8; --accent:#6366f1; --accent2:#818cf8;
+    --ok:#22c55e; --okbg:#0c2a18; --bad:#ef4444; --badbg:#2a0f12;
+    --warn:#f59e0b; --code:#0b1120;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI","Tahoma",sans-serif; background:var(--bg);
+    color:var(--txt); line-height:1.8; padding:24px 14px;
+  }
+  .wrap{max-width:820px; margin:0 auto}
+  header{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed); border-radius:16px;
+    padding:26px 28px; text-align:center; margin-bottom:18px; color:#fff;
+    box-shadow:0 10px 30px rgba(79,70,229,.35);
+  }
+  header h1{margin:0 0 6px; font-size:26px}
+  header p{margin:4px 0; opacity:.95; font-size:15px}
+  .meta{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px}
+  .pill{background:rgba(255,255,255,.18); padding:5px 14px; border-radius:999px; font-size:13px}
+  #timer{font-weight:700}
+  .section{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; margin-bottom:16px;
+  }
+  .section > h2{
+    margin:0 0 14px; font-size:19px; color:var(--accent2);
+    border-bottom:1px dashed var(--line); padding-bottom:10px;
+  }
+  .q{margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0}
+  .q .qnum{
+    display:inline-block; background:var(--accent); color:#fff; font-weight:700;
+    border-radius:8px; padding:2px 10px; font-size:14px; margin-bottom:8px;
+  }
+  .q .qtext{font-size:16px; font-weight:600; margin:6px 0 12px}
+  .q .qtext .hint{font-weight:400; color:var(--muted); font-size:14px}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px; overflow:auto; direction:ltr; text-align:left; font-size:13.5px;
+    color:#cbd5e1; font-family:"Consolas","Courier New",monospace;
+  }
+  .opts{display:flex; flex-direction:column; gap:9px}
+  label.opt{
+    display:flex; align-items:flex-start; gap:10px; background:var(--card2);
+    border:1.5px solid var(--line); border-radius:10px; padding:11px 14px;
+    cursor:pointer; transition:.15s; font-size:15px;
+  }
+  label.opt:hover{border-color:var(--accent2)}
+  label.opt input{margin-top:5px; accent-color:var(--accent); flex:none}
+  label.opt.correct{background:var(--okbg); border-color:var(--ok)}
+  label.opt.wrong{background:var(--badbg); border-color:var(--bad)}
+  label.opt .tag{margin-inline-start:auto; font-size:13px; font-weight:700}
+  label.opt.correct .tag{color:var(--ok)}
+  label.opt.wrong .tag{color:var(--bad)}
+  textarea{
+    width:100%; min-height:110px; background:var(--card2); color:var(--txt);
+    border:1.5px solid var(--line); border-radius:10px; padding:12px; font-size:15px;
+    font-family:inherit; resize:vertical;
+  }
+  .model{
+    margin-top:12px; background:var(--code); border:1px solid var(--line);
+    border-right:4px solid var(--accent); border-radius:10px; padding:12px 16px;
+    display:none;
+  }
+  .model.show{display:block}
+  .model h4{margin:0 0 8px; color:var(--accent2); font-size:15px}
+  .self{margin-top:10px; display:flex; gap:14px; flex-wrap:wrap}
+  .self label{
+    display:flex; align-items:center; gap:7px; background:var(--card2);
+    border:1.5px solid var(--line); border-radius:8px; padding:6px 14px; cursor:pointer; font-size:14px;
+  }
+  .self input{accent-color:var(--ok)}
+  .actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:8px 0 30px}
+  button{
+    font-family:inherit; font-size:16px; font-weight:700; border:none; cursor:pointer;
+    border-radius:12px; padding:13px 30px; transition:.15s;
+  }
+  .btn-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-ghost{background:var(--card2); color:var(--txt); border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--accent2)}
+  #result{
+    display:none; background:var(--card); border:2px solid var(--accent);
+    border-radius:16px; padding:26px; text-align:center; margin-bottom:20px;
+  }
+  #result.show{display:block; animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  #scoreBig{font-size:56px; font-weight:800; margin:6px 0}
+  #scoreBig.pass{color:var(--ok)} #scoreBig.fail{color:var(--bad)}
+  #grade{font-size:20px; font-weight:700; margin:8px 0}
+  #verdict{color:var(--muted); font-size:16px; margin-top:6px}
+  .bar{height:14px; background:var(--card2); border-radius:999px; overflow:hidden; margin:16px 0}
+  .bar > div{height:100%; background:linear-gradient(90deg,#22c55e,#4ade80); width:0; transition:width .8s ease}
+  .note{font-size:13px; color:var(--muted); margin-top:8px}
+  .idcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; margin-bottom:16px;
+  }
+  .idcard h2{margin:0 0 4px; font-size:18px; color:var(--accent2)}
+  .idnote{margin:0 0 14px; color:var(--muted); font-size:13.5px}
+  .idfields{display:flex; gap:14px; flex-wrap:wrap}
+  .idfields label{flex:1; min-width:220px; display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600}
+  .idfields input{
+    background:var(--card2); color:var(--txt); border:1.5px solid var(--line);
+    border-radius:10px; padding:11px 14px; font-size:15px; font-family:inherit;
+  }
+  .idfields input:focus{outline:none; border-color:var(--accent)}
+  .idfields input.err{border-color:var(--bad); background:var(--badbg)}
+  .req{color:var(--bad)}
+  .submit-status{margin-top:12px; font-size:14.5px; font-weight:600}
+  .submit-status.sent{color:var(--ok)}
+  .submit-status.failed{color:var(--warn)}
+  footer{text-align:center; color:var(--muted); font-size:13px; padding:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>📝 Quiz نهاية الوحدة 2</h1>
+    <p>الأتمتة الذكية بـ AI — Module 2 End-of-Module Quiz</p>
+    <div class="meta">
+      <span class="pill">🎯 15 سؤال</span>
+      <span class="pill">✅ النجاح: 10/15</span>
+      <span class="pill">⏱️ <span id="timer">--:--</span></span>
+    </div>
+  </header>
+
+  <div class="idcard">
+    <h2>👤 بيانات المتدرّب</h2>
+    <p class="idnote">أدخل بياناتك قبل البدء — تُرسَل مع نتيجتك تلقائياً عند التصحيح.</p>
+    <div class="idfields">
+      <label>الاسم الكامل <span class="req">*</span>
+        <input type="text" id="stuName" placeholder="مثال: فاتن محمد" autocomplete="name">
+      </label>
+      <label>البريد / المعرّف الوظيفي <span class="req">*</span>
+        <input type="text" id="stuEmail" placeholder="example@mail.com أو ID" autocomplete="email">
+      </label>
+    </div>
+  </div>
+
+  <div id="result">
+    <div>نتيجتك</div>
+    <div id="scoreBig">0/15</div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div id="grade"></div>
+    <div id="verdict"></div>
+    <div id="submitStatus" class="submit-status"></div>
+    <div class="note">📌 الأسئلة المقالية تُحتسب حسب تقييمك الذاتي بعد قراءة نموذج الإجابة.</div>
+  </div>
+
+  <form id="quiz"></form>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" id="submitBtn">✅ صحّح وأظهر الدرجة</button>
+    <button type="button" class="btn-ghost" id="resetBtn">🔄 إعادة المحاولة</button>
+  </div>
+
+  <footer>منهج "الأتمتة الذكية بـ AI" — الوحدة 2</footer>
+</div>
+
+<script>
+// ===== إعدادات الوحدة =====
+const TOTAL = 15;
+const PASS = 10;
+const DURATION_MIN = 25;
+const MODULE_ID = 'الوحدة 2';
+const RESULTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxJDQHzELuNmLY7N54FaWwHtLBvx3ORSg_cnLolBeEhCxrFL0g0O_xev5qCbm3uzlnO/exec';
+
+// ===== بيانات الأسئلة =====
+const MC = [
+  {"n":1,"q":"أيّ أداة AI هي الأنسب لتوليد test cases من PRD معقّد بالعربية؟","o":["GitHub Copilot","Claude","ChatGPT","Gemini Nano"],"a":1},
+  {"n":2,"q":"ما هو MCP؟","o":["Microsoft Code Protocol","Model Context Protocol — معيار مفتوح للتواصل بين AI والأدوات","Multi-Channel Pipeline","Modern Coding Pattern"],"a":1},
+  {"n":3,"q":"أيّ من التالي <b>ليس</b> من الـ 10 أنماط Prompt Engineering؟","o":["RGC (Role + Goal + Context)","Chain-of-Thought","Random-First Generation","Persona Switch"],"a":2},
+  {"n":4,"q":"ما هو الغرض من ملف <code>CLAUDE.md</code>؟","o":["ملف ترخيص","ملف يُقرأ تلقائياً من Claude في كل جلسة، يحتوي على سياق المشروع","ملف للحفظ السحابي","ملف اختياري لا أهمية له"],"a":1},
+  {"n":5,"q":"أيّ أداة AI تدعم <b>2 مليون token</b> من السياق؟","o":["Claude","ChatGPT","Gemini","GitHub Copilot"],"a":2}
+];
+const TF = [
+  {"n":6,"q":"MCP هو معيار مغلق تابع لـ Anthropic فقط.","a":false},
+  {"n":7,"q":"GitHub Copilot هو الأفضل لـ autocomplete داخل VS Code.","a":true},
+  {"n":8,"q":"القاعدة الذهبية: AI يكتب الكود وأنت تُقرّر ما يستحق الاختبار.","a":true},
+  {"n":9,"q":"أفضل prompt يحتوي على: السياق + الهدف + القيود + الأمثلة.","a":true},
+  {"n":10,"q":"Playwright MCP يكشف tools مثل <code>browser_navigate</code> و <code>browser_click</code> لأي AI يدعم MCP.","a":true}
+];
+const CODE = [
+  {"n":11,"q":"أيّ من الـ prompts التالية هو الأفضل لتوليد اختبار login؟","o":["اكتب اختبار login","الدور: أنت QA Senior في Playwright. الهدف: اكتب اختبار E2E لـ login. السياق: - URL: https://demo.example.com/login - Company: test_hr, Employee: admin, Password: admin القيود: - JavaScript - getByLabel + getByRole - تعليقات بالعربية","ساعدني في الاختبار","test('login') { ... }"],"a":1},
+  {"n":12,"q":"أيّ Stack يُوصى به للـ QA المحترف؟","o":["ChatGPT Plus فقط","Claude Pro + Copilot","فقط API calls","لا حاجة لاشتراكات"],"a":1},
+  {"n":13,"q":"ماذا يحدث بعد هذا الأمر في Claude Code؟","o":["Claude يكتب اقتراحات نصية فقط","Claude يُنشئ الملف فعلياً ويكتب الاختبارات داخله","Claude يفتح المتصفح","Claude يحذف ملفات أخرى"],"a":1,"code":"أنشئ tests/login.spec.js بـ 3 اختبارات لـ Smart HR login"}
+];
+const SHORT = [
+  {"n":14,"q":"<b>اشرح بكلماتك</b> (80-120 كلمة): ما الفرق الجوهري بين <b>Function Calling</b> و <b>MCP</b>؟ ولماذا MCP أفضل للـ QA على المدى الطويل؟","model":"<b>الفرق بين Function Calling و MCP</b>:<br>• <b>Function Calling</b> (2023): كل نموذج له API مختلف. لو غيّرت من ChatGPT لـ Claude، تعيد كتابة كل integrations.<br>• <b>MCP</b> (2024): معيار موحّد. تكتب server مرة، يعمل في كل AI يدعم MCP.<br>• <b>للـ QA</b>: MCP يضمن استثمارك في الـ tools لا يضيع عند تغيير الـ AI provider. كما أنه أوسع ecosystem (500+ server)."},
+  {"n":15,"q":"<b>سيناريو واقعي</b>: لديك مهمة معقّدة — توليد 80 test case من PRD بـ 12 صفحة، تحويلها إلى كود Playwright، وتشغيلها على CI.\n\n<b>أجب</b>:\n1. أيّ أداة(أدوات) AI ستستخدم في كل مرحلة؟ ولماذا؟\n2. أيّ نمط(أنماط) prompt engineering ستطبّق؟\n3. هل ستستخدم MCP؟ كيف؟","model":"<b>السيناريو</b>:<br>• <b>التوليد</b> (PRD → 80 TC): Claude (Pro أو API) — لاستدلاله العميق + فهمه للعربية + سياقه الطويل.<br>• <b>التحويل</b> (TC → Playwright): Claude Code (CLI) — يكتب الملفات مباشرة بدون نسخ ولصق.<br>• <b>CI/CD</b>: Copilot في الـ workflows + Claude API للـ analytics.<br>• <b>الأنماط</b>: RGC + Step-by-Step + Structured Output (للحصول على JSON) + Validation.<br>• <b>MCP</b>: نعم، مهم جداً. Playwright MCP لـ generation، Filesystem MCP لـ file management، GitHub MCP لـ CI integration."}
+];
+
+// ===== بناء الـ DOM =====
+const form = document.getElementById('quiz');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function mcSection(title, list, name){
+  let h = `<div class="section"><h2>${title}</h2>`;
+  list.forEach(item=>{
+    h += `<div class="q" data-q="${item.n}" data-type="mc" data-answer="${item.a}">
+      <span class="qnum">سؤال ${item.n}</span>
+      <div class="qtext">${item.q}</div>`;
+    if(item.code) h += `<pre>${esc(item.code)}</pre>`;
+    h += `<div class="opts">`;
+    item.o.forEach((opt,i)=>{
+      const L = String.fromCharCode(65+i);
+      h += `<label class="opt" data-i="${i}">
+        <input type="radio" name="${name}${item.n}" value="${i}">
+        <span><b>${L})</b> ${opt}</span></label>`;
+    });
+    h += `</div></div>`;
+  });
+  return h+`</div>`;
+}
+
+function tfSection(){
+  let h = `<div class="section"><h2>🅱️ القسم: صح / خطأ (True / False)</h2>`;
+  TF.forEach(item=>{
+    h += `<div class="q" data-q="${item.n}" data-type="tf" data-answer="${item.a}">
+      <span class="qnum">سؤال ${item.n}</span>
+      <div class="qtext">${item.q}</div>
+      <div class="opts">
+        <label class="opt" data-i="true"><input type="radio" name="tf${item.n}" value="true"><span>✅ True / صح</span></label>
+        <label class="opt" data-i="false"><input type="radio" name="tf${item.n}" value="false"><span>❌ False / خطأ</span></label>
+      </div></div>`;
+  });
+  return h+`</div>`;
+}
+
+function shortSection(){
+  let h = `<div class="section"><h2>🅳 القسم: أسئلة مقالية (تقييم ذاتي)</h2>`;
+  SHORT.forEach(item=>{
+    h += `<div class="q" data-q="${item.n}" data-type="short">
+      <span class="qnum">سؤال ${item.n}</span>
+      <div class="qtext">${item.q}</div>
+      <textarea placeholder="اكتب إجابتك هنا..."></textarea>
+      <div class="model"><h4>📋 نموذج الإجابة</h4>${item.model}
+        <div class="self">
+          <label><input type="radio" name="self${item.n}" value="1"> ✅ إجابتي صحيحة (نقطة)</label>
+          <label><input type="radio" name="self${item.n}" value="0"> ❌ إجابتي ناقصة</label>
+        </div>
+      </div></div>`;
+  });
+  return h+`</div>`;
+}
+
+form.innerHTML =
+  (MC.length    ? mcSection('🅰️ القسم: اختيار من متعدد (Multiple Choice)', MC, 'mc') : '') +
+  (TF.length    ? tfSection() : '') +
+  (CODE.length  ? mcSection('🅲 القسم: أسئلة كود / Prompt', CODE, 'mc') : '') +
+  (SHORT.length ? shortSection() : '');
+
+// ===== المؤقّت =====
+let secs = DURATION_MIN*60, timerId;
+const timerEl = document.getElementById('timer');
+function fmt(s){const m=Math.floor(s/60),x=s%60;return `${m}:${String(x).padStart(2,'0')}`;}
+timerEl.textContent = fmt(secs);
+function startTimer(){
+  clearInterval(timerId);
+  timerId = setInterval(()=>{
+    secs--; timerEl.textContent = fmt(secs);
+    if(secs<=60) timerEl.style.color = '#fca5a5';
+    if(secs<=0){clearInterval(timerId); grade();}
+  },1000);
+}
+startTimer();
+
+// ===== التصحيح =====
+function grade(){
+  const nameEl = document.getElementById('stuName');
+  const emailEl = document.getElementById('stuEmail');
+  const name = nameEl.value.trim();
+  const email = emailEl.value.trim();
+  nameEl.classList.toggle('err', !name);
+  emailEl.classList.toggle('err', !email);
+  if(!name || !email){
+    document.querySelector('.idcard').scrollIntoView({behavior:'smooth', block:'center'});
+    alert('فضلاً أدخل الاسم والبريد/المعرّف قبل التصحيح.');
+    return;
+  }
+
+  clearInterval(timerId);
+  let score = 0;
+  const answers = {};
+
+  document.querySelectorAll('.q[data-type="mc"]').forEach(qEl=>{
+    const ans = +qEl.dataset.answer;
+    const picked = qEl.querySelector('input:checked');
+    answers['q'+qEl.dataset.q] = picked ? String.fromCharCode(65 + (+picked.value)) : '—';
+    qEl.querySelectorAll('label.opt').forEach(l=>{
+      const i = +l.dataset.i;
+      l.classList.remove('correct','wrong');
+      l.querySelectorAll('.tag').forEach(t=>t.remove());
+      if(i===ans){ l.classList.add('correct'); l.insertAdjacentHTML('beforeend','<span class="tag">✔ الصحيحة</span>'); }
+      if(picked && +picked.value===i && i!==ans){ l.classList.add('wrong'); l.insertAdjacentHTML('beforeend','<span class="tag">✘ اختيارك</span>'); }
+    });
+    if(picked && +picked.value===ans) score++;
+  });
+
+  document.querySelectorAll('.q[data-type="tf"]').forEach(qEl=>{
+    const ans = qEl.dataset.answer;
+    const picked = qEl.querySelector('input:checked');
+    answers['q'+qEl.dataset.q] = picked ? (picked.value==='true'?'صح':'خطأ') : '—';
+    qEl.querySelectorAll('label.opt').forEach(l=>{
+      const v = l.dataset.i;
+      l.classList.remove('correct','wrong');
+      l.querySelectorAll('.tag').forEach(t=>t.remove());
+      if(v===ans){ l.classList.add('correct'); l.insertAdjacentHTML('beforeend','<span class="tag">✔ الصحيحة</span>'); }
+      if(picked && picked.value===v && v!==ans){ l.classList.add('wrong'); l.insertAdjacentHTML('beforeend','<span class="tag">✘ اختيارك</span>'); }
+    });
+    if(picked && picked.value===ans) score++;
+  });
+
+  document.querySelectorAll('.q[data-type="short"]').forEach(qEl=>{
+    qEl.querySelector('.model').classList.add('show');
+    const self = qEl.querySelector('input[type="radio"]:checked');
+    const txt = qEl.querySelector('textarea').value.trim();
+    answers['q'+qEl.dataset.q] = (self && self.value==='1' ? '✔ ' : '') + (txt || '—');
+    if(self && self.value==='1') score++;
+  });
+
+  showResult(score);
+  submitResult({ name, email, module: MODULE_ID, score, total: TOTAL, grade: gradeLabel(score), answers });
+}
+
+function gradeLabel(score){
+  const p = score/TOTAL;
+  if(p>=0.93) return 'ممتاز';
+  if(p>=0.80) return 'جيد جداً';
+  if(p>=PASS/TOTAL) return 'جيد';
+  if(p>=0.5) return 'دون النجاح';
+  return 'إعادة';
+}
+
+function submitResult(data){
+  const st = document.getElementById('submitStatus');
+  if(!RESULTS_ENDPOINT){ st.className='submit-status'; st.textContent=''; return; }
+  st.className='submit-status'; st.textContent='⏳ يتم إرسال نتيجتك...';
+  fetch(RESULTS_ENDPOINT, {
+    method:'POST', mode:'no-cors',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify(data)
+  }).then(()=>{
+    st.className='submit-status sent'; st.textContent='✅ تم إرسال نتيجتك إلى المدرّب.';
+  }).catch(()=>{
+    st.className='submit-status failed';
+    st.textContent='⚠️ تعذّر إرسال النتيجة تلقائياً — رجاءً أرسل لقطة شاشة للمدرّب.';
+  });
+}
+
+function showResult(score){
+  const big = document.getElementById('scoreBig');
+  const grd = document.getElementById('grade');
+  const vrd = document.getElementById('verdict');
+  const bar = document.getElementById('barFill');
+  const box = document.getElementById('result');
+  big.textContent = score + '/' + TOTAL;
+  const pass = score >= PASS;
+  big.className = pass ? 'pass' : 'fail';
+  bar.style.width = (score/TOTAL*100) + '%';
+  bar.style.background = pass ? 'linear-gradient(90deg,#22c55e,#4ade80)' : 'linear-gradient(90deg,#ef4444,#f87171)';
+  const p = score/TOTAL;
+  let g, v;
+  if(p>=0.93){ g='⭐⭐⭐ ممتاز'; v='أداء ممتاز — انتقل للوحدة التالية بثقة!'; }
+  else if(p>=0.80){ g='⭐⭐ جيد جداً'; v='جيد جداً — راجع النقاط الضعيفة ثم تابع.'; }
+  else if(p>=PASS/TOTAL){ g='⭐ جيد (ناجح)'; v='اجتزت — يُنصح بمراجعة الـ PDF قبل المتابعة.'; }
+  else if(p>=0.5){ g='⚠️ دون النجاح'; v='لم تجتز — راجع الوحدة وأعد المحاولة.'; }
+  else { g='❌ يجب إعادة الوحدة'; v='راجع محتوى الوحدة كاملاً ثم أعد الـ Quiz.'; }
+  grd.textContent = g; vrd.textContent = v;
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+document.getElementById('submitBtn').addEventListener('click', grade);
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm('إعادة المحاولة ستمسح كل إجاباتك. متابعة؟')) return;
+  location.reload();
+});
+</script>
+</body>
+</html>
